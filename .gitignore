@@ -1,0 +1,28 @@
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Virtual environments & secrets
+.venv/
+venv/
+env/
+.env
+
+# macOS archive & Finder junk
+__MACOSX/
+.DS_Store
+._*
+
+# Windows junk
+Thumbs.db
+desktop.ini
+
+# Editor / IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
