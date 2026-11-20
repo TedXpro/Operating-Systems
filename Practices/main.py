@@ -1,9 +1,9 @@
-import os
-import signal
-import sys
-import time
+# import os
+# import signal
+# import sys
+# import time
 
-from threading import Thread
+# from threading import Thread
 
 
 """Write Code — Chain Hierarchy (Parent -> Child -> Grandchild): Write a Python script using os.fork() and os.waitpid() that creates a 3-level chain: a Parent creates a Child, and that Child creates a Grandchild. Each process must wait for its own child before printing "<Role> finished", so the guaranteed output order is: Grandchild finished → Child finished → Parent finished."""
@@ -91,15 +91,58 @@ from threading import Thread
 
 """Write Code — Countdown + Self-SIGTERM: Write a Python script that registers a custom handler for SIGTERM that prints "Graceful shutdown" and exits cleanly (exit(0)), and then sends SIGTERM to itself using os.kill and os.getpid()."""
 
-def graceful_handler(signum, frame):
-    print("Graceful shutdown")
-    sys.exit(0)
+# def graceful_handler(signum, frame):
+#     print("Graceful shutdown")
+#     sys.exit(0)
 
+# if __name__ == "__main__":
+#     signal.signal(signal.SIGTERM, graceful_handler)
+
+#     for i in range(5, 0, -1):
+#         print(f"Countdown in {i}")
+#         time.sleep(1)
+
+#     os.kill(os.getpid(), signal.SIGTERM)
+
+
+"""Six scanners digitise the 120 books of a library archive at the same time."""
+ 
+from threading import Semaphore, Thread
+ 
+SCANNERS = 6
+BOOKS = 120
+books_left = BOOKS
+books_scanned = 0
+shelf_semaphore = Semaphore(value=1)
+ 
+class Scanner(Thread):
+    def run(self):
+        global books_left, books_scanned
+        scanned = 0
+ 
+        while True:
+            shelf_semaphore.acquire()
+            left = books_left
+            books_left = left - 1
+            books_scanned += 1
+            scanned += 1
+            shelf_semaphore.release() 
+    
+            if books_left == 0:
+                print(f"{self.name} scanned {scanned} books")
+                return
+ 
 if __name__ == "__main__":
-    signal.signal(signal.SIGTERM, graceful_handler)
+    scanners = []
+ 
+    for i in range(1, SCANNERS + 1):
+        scanner = Scanner(name=f"Scanner {i}")
+        scanner.start()
+        scanners.append(scanner)
+ 
+    for scanner in scanners:
+        scanner.join()
+ 
+    print(f"Total: {books_scanned} books scanned out of {BOOKS}, {books_left} left")
 
-    for i in range(5, 0, -1):
-        print(f"Countdown in {i}")
-        time.sleep(1)
 
-    os.kill(os.getpid(), signal.SIGTERM)

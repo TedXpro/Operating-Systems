@@ -15,6 +15,10 @@ class CustomerThread(Thread):
     def run(self):
         time.sleep(self.customer['joinDelay'])
 
+        if not self.customer['VIP']:
+            self.store.vip_gate_sem.acquire()
+            self.store.vip_gate_sem.release()
+
         self.store.store_sem.acquire()
 
         self.store.print_sem.acquire()
@@ -33,6 +37,13 @@ class CustomerThread(Thread):
         self.store.print_sem.release()
 
         self.store.store_sem.release()
+
+        if self.customer['VIP']:
+            self.store.vips_sem.acquire()
+            self.store.vips -= 1
+            if self.store.vips == 0:
+                self.store.vip_gate_sem.release()
+            self.store.vips_sem.release()
         
 class Store():
     def __init__(self, customers: List[Dict[str, Any]], ticket_price: float, max_occupancy: int, n_vips: int):
@@ -40,12 +51,15 @@ class Store():
         self.ticket_price = ticket_price
         self.max_occupancy = max_occupancy
         self.store_sem = Semaphore(max_occupancy)
-        self.vips = n_vips
-
+        
         self.total_earnings = 0.0
         self.earnings_sem = Semaphore(1)
 
         self.print_sem = Semaphore(1)
+
+        self.vips = n_vips
+        self.vips_sem = Semaphore(1)
+        self.vip_gate_sem = Semaphore(1 if n_vips == 0 else 0)
 
     def simulate(self):
         threads = []
