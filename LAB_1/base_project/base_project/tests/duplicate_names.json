@@ -1,0 +1,37 @@
+[
+  {
+    "name": "Alice",
+    "ticketCount": 2,
+    "timeInStore": 0.3,
+    "joinDelay": 0.0,
+    "VIP": false
+  },
+  {
+    "name": "Alice",
+    "ticketCount": 4,
+    "timeInStore": 0.3,
+    "joinDelay": 0.2,
+    "VIP": true
+  },
+  {
+    "name": "Bob",
+    "ticketCount": 1,
+    "timeInStore": 0.2,
+    "joinDelay": 0.1,
+    "VIP": false
+  },
+  {
+    "name": "Bob",
+    "ticketCount": 3,
+    "timeInStore": 0.2,
+    "joinDelay": 0.1,
+    "VIP": false
+  },
+  {
+    "name": "Charlie",
+    "ticketCount": 5,
+    "timeInStore": 0.2,
+    "joinDelay": 0.4,
+    "VIP": true
+  }
+]

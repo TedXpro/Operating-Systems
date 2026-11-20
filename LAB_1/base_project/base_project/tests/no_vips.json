@@ -1,0 +1,37 @@
+[
+  {
+    "name": "RegA",
+    "ticketCount": 1,
+    "timeInStore": 0.4,
+    "joinDelay": 0.0,
+    "VIP": false
+  },
+  {
+    "name": "RegB",
+    "ticketCount": 2,
+    "timeInStore": 0.6,
+    "joinDelay": 0.0,
+    "VIP": false
+  },
+  {
+    "name": "RegC",
+    "ticketCount": 3,
+    "timeInStore": 0.3,
+    "joinDelay": 0.2,
+    "VIP": false
+  },
+  {
+    "name": "RegD",
+    "ticketCount": 2,
+    "timeInStore": 0.2,
+    "joinDelay": 0.5,
+    "VIP": false
+  },
+  {
+    "name": "RegE",
+    "ticketCount": 4,
+    "timeInStore": 0.2,
+    "joinDelay": 0.8,
+    "VIP": false
+  }
+]

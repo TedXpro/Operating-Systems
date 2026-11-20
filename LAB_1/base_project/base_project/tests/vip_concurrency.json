@@ -1,0 +1,30 @@
+[
+  {
+    "name": "EarlyReg1",
+    "ticketCount": 2,
+    "timeInStore": 0.3,
+    "joinDelay": 0.0,
+    "VIP": false
+  },
+  {
+    "name": "EarlyReg2",
+    "ticketCount": 3,
+    "timeInStore": 0.3,
+    "joinDelay": 0.1,
+    "VIP": false
+  },
+  {
+    "name": "VIP1",
+    "ticketCount": 1,
+    "timeInStore": 0.4,
+    "joinDelay": 0.3,
+    "VIP": true
+  },
+  {
+    "name": "VIP2",
+    "ticketCount": 4,
+    "timeInStore": 0.4,
+    "joinDelay": 0.3,
+    "VIP": true
+  }
+]

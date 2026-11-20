@@ -1,0 +1,23 @@
+[
+  {
+    "name": "ZeroVIP",
+    "ticketCount": 0,
+    "timeInStore": 0.0,
+    "joinDelay": 0.0,
+    "VIP": true
+  },
+  {
+    "name": "FastReg",
+    "ticketCount": 5,
+    "timeInStore": 0.2,
+    "joinDelay": 0.0,
+    "VIP": false
+  },
+  {
+    "name": "ZeroReg",
+    "ticketCount": 0,
+    "timeInStore": 0.0,
+    "joinDelay": 0.1,
+    "VIP": false
+  }
+]

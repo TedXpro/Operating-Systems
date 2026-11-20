@@ -1,0 +1,30 @@
+[
+  {
+    "name": "VIP_Alpha",
+    "ticketCount": 3,
+    "timeInStore": 0.4,
+    "joinDelay": 0.0,
+    "VIP": true
+  },
+  {
+    "name": "VIP_Beta",
+    "ticketCount": 1,
+    "timeInStore": 0.3,
+    "joinDelay": 0.0,
+    "VIP": true
+  },
+  {
+    "name": "VIP_Gamma",
+    "ticketCount": 5,
+    "timeInStore": 0.5,
+    "joinDelay": 0.2,
+    "VIP": true
+  },
+  {
+    "name": "VIP_Delta",
+    "ticketCount": 2,
+    "timeInStore": 0.2,
+    "joinDelay": 0.5,
+    "VIP": true
+  }
+]

@@ -1,0 +1,86 @@
+[
+  {
+    "name": "VIP_1",
+    "ticketCount": 1,
+    "timeInStore": 0.4,
+    "joinDelay": 0.0,
+    "VIP": true
+  },
+  {
+    "name": "VIP_2",
+    "ticketCount": 2,
+    "timeInStore": 0.4,
+    "joinDelay": 0.0,
+    "VIP": true
+  },
+  {
+    "name": "VIP_3",
+    "ticketCount": 3,
+    "timeInStore": 0.4,
+    "joinDelay": 0.0,
+    "VIP": true
+  },
+  {
+    "name": "VIP_4",
+    "ticketCount": 4,
+    "timeInStore": 0.4,
+    "joinDelay": 0.0,
+    "VIP": true
+  },
+  {
+    "name": "VIP_5",
+    "ticketCount": 1,
+    "timeInStore": 0.4,
+    "joinDelay": 0.0,
+    "VIP": true
+  },
+  {
+    "name": "VIP_6",
+    "ticketCount": 2,
+    "timeInStore": 0.4,
+    "joinDelay": 0.0,
+    "VIP": true
+  },
+  {
+    "name": "Reg_1",
+    "ticketCount": 1,
+    "timeInStore": 0.3,
+    "joinDelay": 0.1,
+    "VIP": false
+  },
+  {
+    "name": "Reg_2",
+    "ticketCount": 2,
+    "timeInStore": 0.3,
+    "joinDelay": 0.1,
+    "VIP": false
+  },
+  {
+    "name": "Reg_3",
+    "ticketCount": 3,
+    "timeInStore": 0.3,
+    "joinDelay": 0.1,
+    "VIP": false
+  },
+  {
+    "name": "Reg_4",
+    "ticketCount": 2,
+    "timeInStore": 0.3,
+    "joinDelay": 0.1,
+    "VIP": false
+  },
+  {
+    "name": "Reg_5",
+    "ticketCount": 1,
+    "timeInStore": 0.3,
+    "joinDelay": 0.1,
+    "VIP": false
+  },
+  {
+    "name": "Reg_6",
+    "ticketCount": 4,
+    "timeInStore": 0.3,
+    "joinDelay": 0.1,
+    "VIP": false
+  }
+]
