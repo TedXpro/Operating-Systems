@@ -49,7 +49,6 @@ class Store():
     def __init__(self, customers: List[Dict[str, Any]], ticket_price: float, max_occupancy: int, n_vips: int):
         self.customers = customers
         self.ticket_price = ticket_price
-        self.max_occupancy = max_occupancy
         self.store_sem = Semaphore(max_occupancy)
         
         self.total_earnings = 0.0
