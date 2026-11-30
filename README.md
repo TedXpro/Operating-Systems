@@ -17,7 +17,8 @@ OperatingSystems/
 │   ├── mutual_exclusion.py     # Race condition demo on a shared counter
 │   └── printer_thread.py       # Background thread running alongside input()
 ├── Practices/                  # Practice scripts (process hierarchies, os.fork, waitpid, threads)
-│   └── main.py
+│   ├── main.py
+│   └── lab2_practice.py        # Lab 2 drills: sockets, client threads, SIGALRM backup, CTRL+C clean-up
 ├── Slides/                     # Lecture slide decks
 │   ├── Session1&2.pdf          # Intro to OS, computer architecture, binary, CPU, compilation
 │   ├── Session3.pdf            # Programs, processes, threads, states, OS signals
@@ -27,6 +28,9 @@ OperatingSystems/
 │       ├── main.py             # Test harness & thread/earnings validator (read-only)
 │       ├── ticket_store.py     # Semaphore-based store & customer thread implementation
 │       └── tests/              # Baseline + edge-case JSON test scenarios
+├── LAB_2/                      # Lab 2: The Socket Chat Room
+│   ├── README.md               # Rubric, concept guide, practice map, multi-terminal Docker setup
+│   └── base_project/           # Starter server.py & client.py
 ├── run.sh                      # Docker (python:3.12-slim) runner for Linux/POSIX features on Windows
 └── .gitignore
 ```
