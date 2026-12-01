@@ -21,3 +21,16 @@
 10:26:06 Carol: what is going on
 10:26:08 Carol: hello
 10:26:10 Carol: hello
+10:44:09 Alice joined the chat!
+10:44:58 Bob joined the chat!
+10:45:22 Carol joined the chat!
+10:45:29 Carol left the chat!
+10:45:32 Carol joined the chat!
+10:46:05 Alice: Hello
+10:46:10 Alice: [A
+10:46:15 Alice: [A
+10:46:18 Alice: Hell
+10:46:24 Alice: What the heck
+10:46:27 Alice: is happening
+10:47:49 Alice: you sure
+10:47:52 Alice: you sure

@@ -15,11 +15,11 @@ class Client:
         self.print_sem = Semaphore(1)
         self.leaving = False
 
-    def leave_handler(self, signum, frame):
+    def leave_handler(self, signum, frame, exit_code=0):
         self.leaving = True
 
         acquired = self.print_sem.acquire(timeout=1)
-        print("Leaving the chat...")
+        print("Disconnected from server.", flush=True)
         if acquired:
             self.print_sem.release()
 
@@ -33,15 +33,15 @@ class Client:
                 self.c_sock.close()
             except OSError:
                 pass
-        sys.exit(0)
+        sys.exit(exit_code)
 
     def connect(self):
         client_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         try:
             client_socket.connect((self.ADDRESS, self.PORT))
             return client_socket
-        except ConnectionRefusedError as exc:
-            print(f"Could not connect to the Server at {self.ADDRESS}:{self.PORT}. Is it running?")
+        except ConnectionRefusedError:
+            print(f"Could not connect to the server at {self.ADDRESS}:{self.PORT}. Is it running?")
             client_socket.close()
             sys.exit(1)
         except OSError as exc:
@@ -50,9 +50,11 @@ class Client:
             sys.exit(1)
 
     def run(self):
-        self.c_sock = self.connect()
         signal.signal(signal.SIGINT, self.leave_handler)
         signal.signal(signal.SIGTERM, self.leave_handler)
+
+        self.c_sock = self.connect()
+        print(f"Connected to server {self.ADDRESS} on port {self.PORT}", flush=True)
 
         try:
             self.c_sock.sendall(self.name.encode(self.ENCODING))
@@ -60,15 +62,16 @@ class Client:
             if not reply:
                 print("Server closed the connection.")
                 self.c_sock.close()
-                return
-            print(reply.decode(self.ENCODING), end='', flush=True)
+                sys.exit(1)
+            print(reply.decode(self.ENCODING, errors='replace'), end='', flush=True)
         except OSError as exc:
             print(f"Connection error: {exc}")
             self.c_sock.close()
-            return
+            sys.exit(1)
 
         Receiver(self).start()
 
+        send_error = False
         while True:
             try:
                 text = input()
@@ -82,11 +85,14 @@ class Client:
                 self.c_sock.sendall(text.encode(self.ENCODING))
             except OSError:
                 with self.print_sem:
-                    print("Lost connection to the server while sending. Shutting down.")
-                    break
-        self.leave_handler(None, None)
+                    print("Lost connection to the server while sending. Shutting down.", flush=True)
+                send_error = True
+                break
 
-class Receiver (Thread):
+        self.leave_handler(None, None, exit_code=1 if send_error else 0)
+
+
+class Receiver(Thread):
     def __init__(self, client: Client):
         super().__init__(daemon=True)
         self.client = client
@@ -106,7 +112,7 @@ class Receiver (Thread):
                 break
 
             with self.client.print_sem:
-                print(raw.decode(self.client.ENCODING), end='', flush=True)
+                print(raw.decode(self.client.ENCODING, errors='replace'), end='', flush=True)
 
 if __name__ == '__main__':
     if len(sys.argv) != 2 or not sys.argv[1].strip():

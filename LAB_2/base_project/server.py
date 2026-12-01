@@ -50,7 +50,7 @@ class Server:
             except OSError:
                 pass
 
-    def flush_history(self):
+    def flush_history(self, announce_empty=False):
         if not self.history_sem.acquire(timeout=1):
             return
         try:
@@ -67,9 +67,11 @@ class Server:
                 self.handler_print(f"[backup] Saved {len(curr_copy)} line(s) to {self.BACKUP_FILE}")
             except OSError as exc:
                 self.handler_print(f"[backup] Could not write to {self.BACKUP_FILE}: {exc}")
+        elif announce_empty:
+            self.handler_print("[backup] No new messages to back up.")
 
     def alarm_handler(self, signum, frame):
-        self.flush_history()
+        self.flush_history(announce_empty=True)
         signal.alarm(self.BACKUP_INTERVAL)
 
     def interrupt_handler(self, signum, frame):
@@ -141,7 +143,7 @@ class ClientThread(Thread):
             if not raw:
                 self.c_sock.close()
                 return
-            name = raw.decode(self.server.ENCODING).strip()
+            name = raw.decode(self.server.ENCODING, errors='replace').strip()
             if not name:
                 self.c_sock.close()
                 return
@@ -162,9 +164,9 @@ class ClientThread(Thread):
                 return
 
             if not self.server.clients:
-                welcome = "You are the first one in the room\n"
+                welcome = f'You joined the chat as "{name}". You are the first to join.\n'
             else:
-                welcome = f"Connected users: {', '.join(self.server.clients.keys())}\n"
+                welcome = f'You joined the chat as "{name}". People in the chat room: {", ".join(self.server.clients.keys())}.\n'
 
             try:
                 self.c_sock.sendall(welcome.encode(self.server.ENCODING))
@@ -172,11 +174,11 @@ class ClientThread(Thread):
                 self.c_sock.close()
                 return
 
-            self.server.send_to_all(f"{name} joined the chat\n")
+            self.server.send_to_all(f"{name} joined the chat!\n")
             self.server.clients[name] = self.c_sock
 
-        self.server.safe_print(f"Client at {self.address} joined as {name}")
-        self.server.add_to_history(f"{name} joined the chat")
+        self.server.safe_print(f'Client "{name}" with address {self.address} connected.')
+        self.server.add_to_history(f"{name} joined the chat!")
 
         # --- Phase 3 & 4: Broadcast loop + guaranteed cleanup ---
         try:
@@ -184,7 +186,7 @@ class ClientThread(Thread):
                 raw = self.c_sock.recv(self.server.BYTE)
                 if not raw:
                     break
-                text = raw.decode(self.server.ENCODING).strip()
+                text = raw.decode(self.server.ENCODING, errors='replace').strip()
                 if not text:
                     continue
 
@@ -197,11 +199,11 @@ class ClientThread(Thread):
             pass
         finally:
             if not self.server.shutting_down:
-                self.server.safe_print(f"{name} left")
-                self.server.add_to_history(f"{name} left the chat")
+                self.server.safe_print(f'Client "{name}" with address {self.address} disconnected.')
+                self.server.add_to_history(f"{name} left the chat!")
                 with self.server.clients_sem:
                     self.server.clients.pop(name, None)
-                    self.server.send_to_all(f"{name} left the chat\n")
+                    self.server.send_to_all(f"{name} left the chat!\n")
             self.c_sock.close()
 
 
