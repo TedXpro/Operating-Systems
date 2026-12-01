@@ -91,7 +91,6 @@ class Client:
 
         self.leave_handler(None, None, exit_code=1 if send_error else 0)
 
-
 class Receiver(Thread):
     def __init__(self, client: Client):
         super().__init__(daemon=True)

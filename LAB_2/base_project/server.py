@@ -4,7 +4,6 @@ import signal
 import time
 import sys
 
-
 class Server:
     BYTE = 1024
     PORT = 5432
@@ -28,7 +27,6 @@ class Server:
             print(text, flush=True)
 
     def handler_print(self, text):
-        """Print safely from a signal handler without risking a deadlock."""
         acquired = self.print_sem.acquire(timeout=1)
         print(text, flush=True)
         if acquired:
@@ -40,7 +38,6 @@ class Server:
             self.history.append(chat)
 
     def send_to_all(self, message, exclude=None):
-        """Must be called while holding self.clients_sem."""
         encoded_message = message.encode(self.ENCODING)
         for user, sock in self.clients.items():
             if user == exclude:
@@ -128,7 +125,6 @@ class Server:
             thread = ClientThread(c_socket, address, self)
             thread.start()
 
-
 class ClientThread(Thread):
     def __init__(self, c_sock, address, server: Server):
         super().__init__(daemon=True)
@@ -137,7 +133,6 @@ class ClientThread(Thread):
         self.server = server
 
     def run(self):
-        # --- Phase 1: Handshake (receive username) ---
         try:
             raw = self.c_sock.recv(self.server.BYTE)
             if not raw:
@@ -153,7 +148,6 @@ class ClientThread(Thread):
 
         self.name = name
 
-        # --- Phase 2: Join the room (one critical region) ---
         with self.server.clients_sem:
             if name in self.server.clients:
                 try:
@@ -180,7 +174,6 @@ class ClientThread(Thread):
         self.server.safe_print(f'Client "{name}" with address {self.address} connected.')
         self.server.add_to_history(f"{name} joined the chat!")
 
-        # --- Phase 3 & 4: Broadcast loop + guaranteed cleanup ---
         try:
             while True:
                 raw = self.c_sock.recv(self.server.BYTE)
@@ -206,8 +199,6 @@ class ClientThread(Thread):
                     self.server.send_to_all(f"{name} left the chat!\n")
             self.c_sock.close()
 
-
 if __name__ == '__main__':
     server = Server()
-    server.run_server()
-    
+    server.run_server()  
