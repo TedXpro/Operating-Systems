@@ -15,21 +15,26 @@ OperatingSystems/
 │   ├── thread_as_target_func.py# Creating threads with target functions
 │   ├── joining_multiple_threads.py # Concurrent start loop + separate join loop
 │   ├── mutual_exclusion.py     # Race condition demo on a shared counter
-│   └── printer_thread.py       # Background thread running alongside input()
+│   ├── printer_thread.py       # Background thread running alongside input()
+│   ├── server.py               # Session 6 TCP server: accept loop, one thread per client
+│   └── client.py               # Session 6 TCP client: connect, sendall, recv
 ├── Practices/                  # Practice scripts (process hierarchies, os.fork, waitpid, threads)
 │   ├── main.py
 │   └── lab2_practice.py        # Lab 2 drills: sockets, client threads, SIGALRM backup, CTRL+C clean-up
 ├── Slides/                     # Lecture slide decks
 │   ├── Session1&2.pdf          # Intro to OS, computer architecture, binary, CPU, compilation
 │   ├── Session3.pdf            # Programs, processes, threads, states, OS signals
-│   └── Session4.pdf            # CPU sharing, critical regions, mutual exclusion, semaphores
+│   ├── Session4.pdf            # CPU sharing, critical regions, mutual exclusion, semaphores
+│   ├── Session6.pdf            # Inter-process communication (IPC) and sockets
+│   ├── Session7.pdf            # Process scheduling (FCFS, SJF, round robin, ...)
+│   └── Session9.pdf            # Memory management (fragmentation, paging, heap and stack)
 ├── LAB_1/                      # Lab 1: Synchronising Customers
 │   └── base_project/base_project/
 │       ├── main.py             # Test harness & thread/earnings validator (read-only)
 │       ├── ticket_store.py     # Semaphore-based store & customer thread implementation
 │       └── tests/              # Baseline + edge-case JSON test scenarios
 ├── LAB_2/                      # Lab 2: The Socket Chat Room
-│   ├── README.md               # Rubric, concept guide, practice map, multi-terminal Docker setup
+│   ├── README.md               # Rubric, slides map, concept guide, practice map, Lab 1 → Lab 2 guide, Docker setup
 │   └── base_project/           # Starter server.py & client.py
 ├── run.sh                      # Docker (python:3.12-slim) runner for Linux/POSIX features on Windows
 └── .gitignore

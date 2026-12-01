@@ -3,9 +3,9 @@ Lab 2 practice: sockets, threads and signals for the chat room.
 
 Every exercise below is a "Write Code" prompt followed by an empty function (or two:
 a server and a client). Replace each `raise NotImplementedError(...)` with your code.
-The concept guide is in LAB_2/README.md, section 3.
+The concept guide is in LAB_2/README.md, section 4 (section 3 maps the slides and class code).
 
-How to run (inside Docker, see LAB_2/README.md section 5; one terminal per process):
+How to run (inside Docker, see LAB_2/README.md section 7; one terminal per process):
 
     python -u lab2_practice.py <exercise> [role] [arguments...]
 
@@ -65,8 +65,27 @@ Expected output:
 """
 
 def ex1():
-    raise NotImplementedError('Exercise 1: write your code here')
+    data_to_send = "Hello, José!"
+    encoded_data = data_to_send.encode(ENCODING)
+    print(encoded_data)
 
+    decoded_data = encoded_data.decode(ENCODING)
+    if decoded_data == data_to_send:
+        print("Round trip OK!...")
+        print(decoded_data)
+
+    try:
+        ascii_encode = data_to_send.encode('ascii')
+        print(ascii_encode)
+        ascii_decode = ascii_encode.decode('ascii')
+        print(ascii_decode)
+    except UnicodeEncodeError as exc:
+        print("Cant encode unique characters")
+        print("Error: ", exc)
+
+    data = b''
+    if not data:
+        print('Connection is closed!')
 
 """Write Code - Exercise 2: Echo server and client (one client at a time).
 Helper: write make_server_socket() that creates an AF_INET / SOCK_STREAM socket, sets
@@ -90,19 +109,43 @@ Expected:
 Test: run the client a few times. Stop the server with CTRL+C (a KeyboardInterrupt
 traceback is fine for now, exercise 12 fixes it) and restart it straight away.
 Think: comment out the SO_REUSEADDR line, connect a client, stop and restart the server.
-What error do you get and why? (README 3.2)
+What error do you get and why? (README 4.2)
 """
 
 def make_server_socket():
-    raise NotImplementedError('Exercise 2: write make_server_socket()')
+    sev_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    sev_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    sev_socket.bind((SERVER_ADDRESS, PORT))
+    sev_socket.listen(4)
+
+    return sev_socket
 
 
 def ex2_server():
-    raise NotImplementedError('Exercise 2 (server): write your code here')
+    ser_socket = make_server_socket()
+    print(f'Server listening on port: {PORT}')
+    while True:
+        c_sock, address = ser_socket.accept()
+        print(f'Connected: {address}')
+
+        mess = c_sock.recv(1024).decode(ENCODING)
+        print(f"Received: {mess}")
+
+        mess = mess.upper().encode(ENCODING)
+        c_sock.sendall(mess)
+        c_sock.close()
+        
 
 
 def ex2_client(text='hello'):
-    raise NotImplementedError('Exercise 2 (client): write your code here')
+    client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    client.connect((CLIENT_ADDRESS, PORT))
+
+    client.sendall(text.encode(ENCODING))
+    reply = client.recv(1024).decode(ENCODING)
+    print(f"Server replied: {reply}")
+    client.close()
+
 
 
 """Write Code - Exercise 3: Detecting a disconnect (recv returns b'').
@@ -121,17 +164,40 @@ Expected server output with `3 client 1`:
 
 Think: now run `3 client 0` (no pause). You will probably see
     ('127.0.0.1', 44822) says: message 1message 2message 3
-Why? (README 3.4: TCP is a stream, not a list of messages.)
+Why? (README 4.4: TCP is a stream, not a list of messages.)
 Think: start two clients at the same time. What happens to the second one, and why?
 """
 
 def ex3_server():
-    raise NotImplementedError('Exercise 3 (server): write your code here')
+    server = make_server_socket()
+    print(f"Server started on: {PORT}")
+    while True:
+        c_sock, address = server.accept()
+        print(f'Connected: {address}')
+
+        while True:
+            raw = c_sock.recv(1024)
+            if not raw:
+                print(f"{address} disconnected")
+                break
+
+            data = raw.decode(ENCODING)
+            print(f"{address} says: {data}")
+        c_sock.close()
 
 
 def ex3_client(delay='1'):
-    raise NotImplementedError('Exercise 3 (client): write your code here')
+    client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    client.connect((CLIENT_ADDRESS, PORT))
 
+    delay = float(delay)
+    client.sendall("message 1".encode(ENCODING))
+    time.sleep(delay)
+    client.sendall("message 2".encode(ENCODING))
+    time.sleep(delay)
+    client.sendall("message 3".encode(ENCODING))
+    client.close()
+    print("Client done")
 
 # ======================================================================================
 # PART B - ERROR HANDLING                                       (rubric: error handling)
@@ -157,15 +223,36 @@ Test:
 """
 
 def connect_or_exit():
-    raise NotImplementedError('Exercise 4: write connect_or_exit()')
+    con_o_exit = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        con_o_exit.connect((CLIENT_ADDRESS, PORT))
+        return con_o_exit
+    except ConnectionRefusedError as exc:
+        print(f"Could not connect to the server at {CLIENT_ADDRESS}:{PORT}. Is it running?")
+        con_o_exit.close()
+        sys.exit(1)
+    except OSError as exc:
+        print(f"Connection error: {exc}")
+        con_o_exit.close()
+        sys.exit(1)
 
 
 def ex4_client():
-    raise NotImplementedError('Exercise 4 (client): write your code here')
-
+    client = connect_or_exit()
+    print("Connected!")
+    client.close()
 
 def ex4_server():
-    raise NotImplementedError('Exercise 4 (server): write your code here')
+    try:
+        server = make_server_socket()
+    except OSError as exc:
+        print(f"Could not start the server on port {PORT}: {exc.strerror}. Is another server already running?")
+        sys.exit(1)
+
+    print(f"Listening on port {PORT}")
+    while True:
+        c_sock, address = server.accept()
+        c_sock.close()
 
 
 """Write Code - Exercise 5: The socket breaks while sending.
@@ -185,20 +272,51 @@ Expected client output:
     sent tick 4          <- printed AFTER the server died!
     Lost connection to the server while sending (BrokenPipeError). Shutting down.
 Think: why did one more send "succeed" after the server was gone? What does that mean
-for where your chat client should detect a dead server? (README 3.12)
+for where your chat client should detect a dead server? (README 4.12)
 """
 
 def ex5_server():
-    raise NotImplementedError('Exercise 5 (server): write your code here')
+    server = make_server_socket()
+    print(f"Server started on: {PORT}")
+    while True:
+        c_sock, address = server.accept()
+        print(f'Connected: {address}')
 
+        while True:
+            try:
+                raw = c_sock.recv(1024)
+            except ConnectionResetError:
+                raw = b''
+            if not raw:
+                print(f"{address} disconnected")
+                break
+
+            data = raw.decode(ENCODING)
+            print(f"{address} says: {data}")
+        c_sock.close()
 
 def ex5_client():
-    raise NotImplementedError('Exercise 5 (client): write your code here')
+    client = connect_or_exit()
+    i = 1
+    while True:
+        try:
+            client.sendall(f"tick {i}".encode(ENCODING))
+        except (BrokenPipeError, ConnectionResetError) as e:
+            print(f"Lost connection to the server while sending ({type(e).__name__}). Shutting down.")
+            client.close()
+            sys.exit(1)
+        print(f"Sent tick {i}")
+        i += 1
+        time.sleep(1)
 
 
 # ======================================================================================
 # PART C - THE SERVER                         (rubric: connects, disconnects, broadcast)
 # ======================================================================================
+# Lab 1 habit to keep: from exercise 6 on, wrap every print() a thread does in a
+# print_sem = Semaphore(1), as in Lab 1's ticket_store.py. Inside signal handlers
+# (exercises 11 and 12) use print_sem.acquire(timeout=1) instead: a plain acquire()
+# can freeze the program (LAB_2/README.md section 6.3).
 
 """Write Code - Exercise 6: One thread per client.
 Server, ex6_server(): the main thread only loops accept() and starts an EchoThread for
@@ -218,13 +336,56 @@ Expected server output:
 Think: run the same three clients against `3 server`. Why does only one get answers?
 Think: remove super().__init__(...). What error do you get?
 """
+class EchoThread(Thread):
+    def __init__(self, c_sock, address):
+        super().__init__(daemon=True)
+        self.c_sock = c_sock
+        self.address = address
+
+    def run(self):
+        print(f"{self.address} connected (clients now: {active_count() - 1})")
+        while True:
+            try:
+                raw = self.c_sock.recv(1024)
+                if not raw:
+                    break
+                self.c_sock.sendall(b'echo: ' + raw)
+            except OSError:
+                break
+
+        self.c_sock.close()
+        print(f"{self.address} disconnected")
 
 def ex6_server():
-    raise NotImplementedError('Exercise 6 (server): write your code here')
+    server = make_server_socket()
+    print(f"Server started on: {PORT}")
+    while True:
+        c_sock, address = server.accept()
+        thread = EchoThread(c_sock, address)
+        thread.start()
 
 
 def ex6_client():
-    raise NotImplementedError('Exercise 6 (client): write your code here')
+    client = connect_or_exit()
+    while True:
+        try:
+            text = input('> ')
+        except EOFError:
+            break
+
+        if text == 'quit':
+            break
+        if not text:
+            continue
+        client.sendall(text.encode(ENCODING))
+
+        reply = client.recv(1024).decode(ENCODING)
+        if not reply:
+            print("Server closed the connection")
+            break
+        print(f"Reply {reply}")
+
+    client.close()
 
 
 """Write Code - Exercise 7: Joins and leaves with a shared registry (sections 5 and 6).
@@ -233,17 +394,17 @@ Protocol: the FIRST thing a client sends is its name.
 
 Server, ex7_server(): thread per client (copy exercise 6). In the client thread:
   On connect:
-    1. name = first recv(); print 'Client at <address> joined as <name>'          (section 5.1)
+    1. name = first recv(); print 'Client at <address> joined as <name>'          (handout 5.1)
     2. send the newcomer the list of the OTHER users, ending in '\\n':
-       'Connected users: Alice, Bob' or 'You are the first one in the room'      (section 5.2)
-    3. send every other user '<name> joined the chat\\n'                          (section 5.3)
+       'Connected users: Alice, Bob' or 'You are the first one in the room'      (handout 5.2)
+    3. send every other user '<name> joined the chat\\n'                          (handout 5.3)
     4. add the newcomer to `clients`
     Do 2-4 while holding clients_sem (why must it be one critical region?).
   Then loop recv() until the client leaves (b'' or OSError). Just print its messages.
   On disconnect (use try/finally so it always runs):
-    1. print '<name> left'                                                       (section 6.1)
-    2. remove it from `clients` and close its socket                             (section 6.2)
-    3. send the remaining users '<name> left the chat\\n'                         (section 6.3)
+    1. print '<name> left'                                                       (handout 6.1)
+    2. remove it from `clients` and close its socket                             (handout 6.2)
+    3. send the remaining users '<name> left the chat\\n'                         (handout 6.3)
   Tip: write send_to_all(message, exclude=None), called while holding clients_sem, that
   sendall()s to every client except `exclude` and ignores OSError for dead sockets.
 Client, ex7_client(name): connect_or_exit(), send the name, then loop: recv(), print
@@ -259,12 +420,104 @@ Expected:
 Bonus: refuse a name that is already taken ('Name taken', then close that connection).
 """
 
+class ClientThread(Thread):
+    def __init__(self, c_sock, address, clients, clients_sem, print_sem):
+        super().__init__(daemon=True)
+        self.c_sock = c_sock
+        self.address = address
+        self.clients = clients
+        self.clients_sem = clients_sem
+        self.print_sem = print_sem
+
+    def safe_print(self, text):
+        with self.print_sem:
+            print(text)
+
+    def send_to_all(self, message, exclude=None):
+        """Must be called while holding self.clients_sem."""
+        encoded_message = message.encode(ENCODING)
+        for user, sock in self.clients.items():
+            if user == exclude:
+                continue
+            try:
+                sock.sendall(encoded_message)
+            except OSError:
+                pass  # that client's own thread will clean it up
+
+    def run(self):
+        # --- PHASE 1: Handshake (receive the client's name) ---
+        try:
+            raw = self.c_sock.recv(1024)
+            if not raw:
+                self.c_sock.close()
+                return
+            name = raw.decode(ENCODING).strip()
+        except OSError:
+            self.c_sock.close()
+            return
+
+        self.safe_print(f"Client at {self.address} joined as {name}")
+
+        # --- PHASE 2: Join the room (one critical region) ---
+        with self.clients_sem:
+            if not self.clients:
+                welcome = "You are the first one in the room\n"
+            else:
+                welcome = f"Connected users: {', '.join(self.clients.keys())}\n"
+
+            try:
+                self.c_sock.sendall(welcome.encode(ENCODING))
+            except OSError:
+                self.c_sock.close()
+                return
+
+            self.send_to_all(f"{name} joined the chat\n")
+            self.clients[name] = self.c_sock
+
+        # --- PHASE 3 & 4: Listen until disconnect, ALWAYS clean up ---
+        try:
+            while True:
+                raw = self.c_sock.recv(1024)
+                if not raw:
+                    break
+                text = raw.decode(ENCODING).strip()
+                self.safe_print(f"{name}: {text}")
+        except OSError:
+            pass
+        finally:
+            self.safe_print(f"{name} left")
+            with self.clients_sem:
+                self.clients.pop(name, None)
+                self.send_to_all(f"{name} left the chat\n")
+            self.c_sock.close()
+
+
 def ex7_server():
-    raise NotImplementedError('Exercise 7 (server): write your code here')
+    server = make_server_socket()
+    clients = {}
+    clients_sem = Semaphore(1)
+    print_sem = Semaphore(1)
+    print(f"Server started on: {PORT}")
+    while True:
+        c_sock, address = server.accept()
+        thread = ClientThread(c_sock, address, clients, clients_sem, print_sem)
+        thread.start()
 
 
 def ex7_client(name):
-    raise NotImplementedError('Exercise 7 (client): write your code here')
+    client = connect_or_exit()
+    try:
+        client.sendall(name.encode(ENCODING))
+        while True:
+            raw = client.recv(1024)
+            if not raw:
+                print("Server closed the connection.")
+                break
+            print(raw.decode(ENCODING), end='', flush=True)
+    except OSError as exc:
+        print(f"Connection error: {exc}")
+    finally:
+        client.close()
 
 
 """Write Code - Exercise 8: Broadcast with the sender's name.
@@ -275,7 +528,7 @@ broadcasting, and make sure one broken client socket doesn't stop the broadcast.
 Client, ex8_client(name, *messages): connect_or_exit(), send the name, WAIT for the welcome
 line (recv() and print it), then send each message 1 s apart (print 'sent: <msg>'), close.
 Why wait for the welcome first? Because then the server is guaranteed to receive the name
-on its own and not glued to the first message (README 3.4 / 3.7).
+on its own and not glued to the first message (README 4.4 / 4.7).
 
 Test: server, then `7 client Alice` (listener), then
     python -u lab2_practice.py 8 client Bob "hi all" "how are you?"
@@ -287,12 +540,107 @@ Expected in Alice's terminal:
     Bob left the chat
 """
 
-def ex8_server():
-    raise NotImplementedError('Exercise 8 (server): write your code here')
+class BroadcastThread(Thread):
+    def __init__(self, c_sock, address, clients, clients_sem, print_sem):
+        super().__init__(daemon=True)
+        self.c_sock = c_sock
+        self.address = address
+        self.clients = clients
+        self.clients_sem = clients_sem
+        self.print_sem = print_sem
 
+    def safe_print(self, text):
+        with self.print_sem:
+            print(text)
+
+    def send_to_all(self, message, exclude=None):
+        """Must be called while holding self.clients_sem."""
+        encoded_message = message.encode(ENCODING)
+        for user, sock in self.clients.items():
+            if user == exclude:
+                continue
+            try:
+                sock.sendall(encoded_message)
+            except OSError:
+                pass  # that client's own thread will clean it up
+
+    def run(self):
+        # --- PHASE 1: Handshake (receive the client's name) ---
+        try:
+            raw = self.c_sock.recv(1024)
+            if not raw:
+                self.c_sock.close()
+                return
+            name = raw.decode(ENCODING).strip()
+        except OSError:
+            self.c_sock.close()
+            return
+
+        self.safe_print(f"Client at {self.address} joined as {name}")
+
+        # --- PHASE 2: Join the room (one critical region) ---
+        with self.clients_sem:
+            if not self.clients:
+                welcome = "You are the first one in the room\n"
+            else:
+                welcome = f"Connected users: {', '.join(self.clients.keys())}\n"
+
+            try:
+                self.c_sock.sendall(welcome.encode(ENCODING))
+            except OSError:
+                self.c_sock.close()
+                return
+
+            self.send_to_all(f"{name} joined the chat\n")
+            self.clients[name] = self.c_sock
+
+        # --- PHASE 3 & 4: Listen until disconnect, ALWAYS clean up ---
+        try:
+            while True:
+                raw = self.c_sock.recv(1024)
+                if not raw:
+                    break
+                text = raw.decode(ENCODING).strip()
+                message = f"{name}: {text}"
+                self.safe_print(message)
+                with self.clients_sem:
+                    self.send_to_all(f"{message}\n", name)
+        except OSError:
+            pass
+        finally:
+            self.safe_print(f"{name} left")
+            with self.clients_sem:
+                self.clients.pop(name, None)
+                self.send_to_all(f"{name} left the chat\n")
+            self.c_sock.close()
+
+def ex8_server():
+    server = make_server_socket()
+    clients = {}
+    clients_sem = Semaphore(1)
+    print_sem = Semaphore(1)
+    print(f"Server started on: {PORT}")
+    while True:
+        c_sock, address = server.accept()
+        thread = BroadcastThread(c_sock, address, clients, clients_sem, print_sem)
+        thread.start()
 
 def ex8_client(name, *messages):
-    raise NotImplementedError('Exercise 8 (client): write your code here')
+    client = connect_or_exit()
+    try:
+        client.sendall(name.encode(ENCODING))
+        reply = client.recv(1024)
+        print(reply.decode(ENCODING), end='')
+
+        for mess in messages:
+            client.sendall(mess.encode(ENCODING))
+            print(f"sent: {mess}")
+            time.sleep(1)
+            
+    except OSError as exc:
+        print(exc)
+    finally:
+        client.close()
 
 
 # ======================================================================================
@@ -316,8 +664,36 @@ Expected (notifications appear while you're typing - that's the point):
 Think: remove daemon=True. What happens after you type quit? Why?
 """
 
+class Notifier(Thread):
+    def __init__(self, print_sem):
+        super().__init__(daemon=True)
+        self.print_sem = print_sem
+
+    def run(self):
+        i = 1
+        while True:
+            time.sleep(3)
+            with self.print_sem:
+                print(f'[notification] new message #{i}', flush=True)
+            i += 1
+
+
 def ex9():
-    raise NotImplementedError('Exercise 9: write your code here')
+    print_sem = Semaphore(1)
+    Notifier(print_sem).start()
+
+    while True:
+        try:
+            text = input('> ')
+        except EOFError:
+            break
+        if text == 'quit':
+            break
+        with print_sem:
+            print(f'You typed: {text}')
+
+    with print_sem:
+        print('Bye!')
 
 
 """Write Code - Exercise 10: The chat client.
@@ -344,9 +720,63 @@ Expected in Alice's terminal:
     Server closed the connection.
     Bye!                           <- Alice's client exits on its own
 """
+class Reviever(Thread):
+    def __init__(self, c_sock, print_sem):
+        super().__init__(daemon=True)
+        self.c_sock = c_sock
+        self.print_sem = print_sem
+
+    def run(self):
+        while True:
+            try:
+                raw = self.c_sock.recv(1024)
+            except OSError:
+                raw = b''
+            if not raw:
+                with self.print_sem:
+                    print("Server closed the connection", flush=True)
+                os.kill(os.getpid(), signal.SIGINT)
+                break
+            with self.print_sem:
+                print(raw.decode(ENCODING), end='', flush=True)
 
 def ex10_client(name):
-    raise NotImplementedError('Exercise 10 (client): write your code here')
+    client = connect_or_exit()
+    print_sem = Semaphore(1)
+    try:
+        client.sendall(name.encode(ENCODING))
+        reply = client.recv(1024)
+        if not reply:
+            print("Server closed the connection")
+            client.close()
+            return
+        
+        print(reply.decode(ENCODING), end='', flush=True)
+        
+    except OSError as exc:
+        print(f"Connection error: {exc}")
+        client.close()
+        return
+    
+    reviever = Reviever(client, print_sem)
+    reviever.start()
+
+    while True:
+        try:
+            text = input()
+        except (EOFError, KeyboardInterrupt):
+            break
+        if not text.strip():
+            continue
+        try:
+            client.sendall(text.encode(ENCODING))
+        except OSError:
+            with print_sem:
+                print("Lost connection to the server while sending. Shutting down.")
+            break
+
+    client.close()
+    print("Bye")
 
 
 # ======================================================================================
@@ -373,24 +803,64 @@ Expected: about one line every 5 s:
     [backup] saved 10 messages to chat_backup.txt
 and `cat chat_backup.txt` shows message 1, 2, 3 ... in order with no gaps and no duplicates.
 Think: what happens to the messages created after the last backup when you press CTRL+C?
-How would you avoid losing them in the lab? (README 3.10)
+How would you avoid losing them in the lab? (README 4.10)
 Think: why must the ChatSimulator acquire the same semaphore as the handler?
 """
+class ChatSimulator(Thread):
+    def __init__(self, pending, history_sem):
+        super().__init__(daemon=True)
+        self.pending = pending
+        self.history_sem = history_sem
+
+    def run(self):
+        i = 1
+        while True:
+            with self.history_sem:
+                self.pending.append(f"{time.strftime('%H:%M:%S')} user{i % 3 + 1}: message {i}")
+            i += 1
+            time.sleep(0.5)
+
+BACKUP_INTERVAL = 5
+BACKUP_FILE = 'chat_backup.txt'
+pending = []
+history_sem = Semaphore(1)
+
+def backup_handler(signum, frame):
+    if not history_sem.acquire(timeout=1):
+        signal.alarm(BACKUP_INTERVAL)
+        return
+    try:
+        to_save = list(pending)
+        pending.clear()
+    finally:
+        history_sem.release()
+    
+    with open(BACKUP_FILE, 'a', encoding=ENCODING) as f:
+        for line in to_save:
+            f.write(line + '\n')
+
+    print(f'[backup] saved {len(to_save)} messages to {BACKUP_FILE}')
+    signal.alarm(BACKUP_INTERVAL)
 
 def ex11():
-    raise NotImplementedError('Exercise 11: write your code here')
+    signal.signal(signal.SIGALRM, backup_handler)
+    signal.alarm(BACKUP_INTERVAL)
+    chat_simulator = ChatSimulator(pending, history_sem)
+    chat_simulator.start()
+    while True:
+        signal.pause()
 
 
 """Write Code - Exercise 12: CTRL+C closes every connection.
 Server, ex12_server(): copy your exercise 8 server. Keep the listening socket in a global,
 and register a SIGINT handler that:
-  1. prints 'Shutting down the server...'
+  1. prints 'Shutting down the server...' (with a print_sem, acquire it with timeout=1)
   2. copies the list of client sockets (holding clients_sem), then for each one calls
      shutdown(socket.SHUT_RDWR) and close(), each inside try/except OSError
   3. closes the listening socket
   4. prints 'Closed N client connection(s) and the server socket. Bye!' and sys.exit(0)
   Why shutdown() before close()? close() alone does NOT wake up a thread blocked in recv()
-  on Linux; shutdown() does (recv returns b''). (README 3.11)
+  on Linux; shutdown() does (recv returns b''). (README 4.11)
   Use a global shutting_down flag so client threads skip the "<name> left the chat"
   notifications while the server is going down.
 Client, ex12_client(name): copy exercise 10 and register a SIGINT handler that sets a
@@ -410,12 +880,231 @@ Test (no tracebacks anywhere!):
   3. Restart the server immediately -> no 'Address already in use'.
 """
 
+class Ex12ClientThread(Thread):
+    def __init__(self, c_sock, address, server):
+        super().__init__(daemon=True)
+        self.c_sock = c_sock
+        self.address = address
+        self.server = server
+
+    def run(self):
+        # --- PHASE 1: Handshake (same as Ex 8) ---
+        try:
+            raw = self.c_sock.recv(1024)
+            if not raw:
+                self.c_sock.close()
+                return
+            name = raw.decode(ENCODING).strip()
+        except OSError:
+            self.c_sock.close()
+            return
+
+        self.server.safe_print(f"Client at {self.address} joined as {name}")
+
+        # --- PHASE 2: Join (same as Ex 8) ---
+        with self.server.clients_sem:
+            if not self.server.clients:
+                welcome = "You are the first one in the room\n"
+            else:
+                welcome = f"Connected users: {', '.join(self.server.clients.keys())}\n"
+            try:
+                self.c_sock.sendall(welcome.encode(ENCODING))
+            except OSError:
+                self.c_sock.close()
+                return
+            self.server.send_to_all(f"{name} joined the chat\n")
+            self.server.clients[name] = self.c_sock
+
+        # --- PHASE 3 & 4: Chat loop + cleanup ---
+        try:
+            while True:
+                raw = self.c_sock.recv(1024)
+                if not raw:
+                    break
+                text = raw.decode(ENCODING).strip()
+                if not text:
+                    continue
+                message = f"{name}: {text}"
+                self.server.safe_print(message)
+                with self.server.clients_sem:
+                    self.server.send_to_all(f"{message}\n", exclude=name)
+        except OSError:
+            pass
+        finally:
+            if not self.server.shutting_down:
+                self.server.safe_print(f"{name} left")
+                with self.server.clients_sem:
+                    self.server.clients.pop(name, None)
+                    self.server.send_to_all(f"{name} left the chat\n")
+            self.c_sock.close()
+
+class Ex12Server:
+    def __init__(self):
+        self.s_sock = None
+        self.clients = {}
+        self.clients_sem = Semaphore(1)
+        self.print_sem = Semaphore(1)
+        self.shutting_down = False
+
+    def safe_print(self, text):
+        with self.print_sem:
+            print(text)
+
+    def send_to_all(self, message, exclude=None):
+        """Must be called while holding self.clients_sem."""
+        encoded = message.encode(ENCODING)
+        for user, sock in self.clients.items():
+            if user == exclude:
+                continue
+            try:
+                sock.sendall(encoded)
+            except OSError:
+                pass
+
+    def shutdown_handler(self, signum, frame):
+        self.shutting_down = True
+
+        acquired = self.print_sem.acquire(timeout=1)
+        print("Shutting down the server...")
+        if acquired:
+            self.print_sem.release()
+
+        acquired = self.clients_sem.acquire(timeout=1)
+        copy_clients = list(self.clients.values())
+        self.clients.clear()
+        if acquired:
+            self.clients_sem.release()
+
+        for sock in copy_clients:
+            try:
+                sock.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+            try:
+                sock.close()
+            except OSError:
+                pass
+
+        if self.s_sock is not None:
+            try:
+                self.s_sock.close()
+            except OSError:
+                pass
+
+        acquired = self.print_sem.acquire(timeout=1)
+        print(f'Closed {len(copy_clients)} client connection(s) and the server socket. Bye!')
+        if acquired:
+            self.print_sem.release()
+
+        sys.exit(0)
+
+    def run(self):
+        signal.signal(signal.SIGINT, self.shutdown_handler)
+        try:
+            self.s_sock = make_server_socket()
+        except OSError as exc:
+            print(f"Could not start the server on port {PORT}: {exc.strerror}. Is another server already running?")
+            sys.exit(1)
+
+        self.safe_print(f"Server started on: {PORT}")
+        while True:
+            c_sock, address = self.s_sock.accept()
+            Ex12ClientThread(c_sock, address, self).start()
+
+
 def ex12_server():
-    raise NotImplementedError('Exercise 12 (server): write your code here')
+    Ex12Server().run()
+
+
+class Ex12Receiver(Thread):
+    def __init__(self, client):
+        super().__init__(daemon=True)
+        self.client = client
+
+    def run(self):
+        while True:
+            try:
+                raw = self.client.c_sock.recv(1024)
+            except OSError:
+                raw = b''
+            if not raw:
+                if self.client.leaving:
+                    return
+                with self.client.print_sem:
+                    print("Server closed the connection.", flush=True)
+                os.kill(os.getpid(), signal.SIGINT)
+                break
+            with self.client.print_sem:
+                print(raw.decode(ENCODING), end='', flush=True)
+
+
+class Ex12Client:
+    def __init__(self, name):
+        self.name = name
+        self.c_sock = None
+        self.print_sem = Semaphore(1)
+        self.leaving = False
+
+    def leave_handler(self, signum, frame):
+        self.leaving = True
+
+        acquired = self.print_sem.acquire(timeout=1)
+        print("Leaving the chat...")
+        if acquired:
+            self.print_sem.release()
+
+        if self.c_sock is not None:
+            try:
+                self.c_sock.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+            try:
+                self.c_sock.close()
+            except OSError:
+                pass
+
+        sys.exit(0)
+
+    def run(self):
+        self.c_sock = connect_or_exit()
+        signal.signal(signal.SIGINT, self.leave_handler)
+
+        # --- Handshake (same as Ex 10) ---
+        try:
+            self.c_sock.sendall(self.name.encode(ENCODING))
+            reply = self.c_sock.recv(1024)
+            if not reply:
+                print("Server closed the connection.")
+                self.c_sock.close()
+                return
+            print(reply.decode(ENCODING), end='', flush=True)
+        except OSError as exc:
+            print(f"Connection error: {exc}")
+            self.c_sock.close()
+            return
+
+        Ex12Receiver(self).start()
+
+        # --- Main sending loop (same as Ex 10) ---
+        while True:
+            try:
+                text = input()
+            except EOFError:
+                break
+            if not text.strip():
+                continue
+            try:
+                self.c_sock.sendall(text.encode(ENCODING))
+            except OSError:
+                with self.print_sem:
+                    print("Lost connection to the server while sending. Shutting down.")
+                break
+
+        self.leave_handler(None, None)
 
 
 def ex12_client(name):
-    raise NotImplementedError('Exercise 12 (client): write your code here')
+    Ex12Client(name).run()
 
 
 # ======================================================================================
