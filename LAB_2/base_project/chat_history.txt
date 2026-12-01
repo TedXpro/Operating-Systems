@@ -1,0 +1,23 @@
+10:20:51 Alice joined the chat
+10:20:57 Bob joined the chat
+10:22:21 Carol joined the chat
+10:22:33 Bob left the chat
+10:22:38 Bob joined the chat
+10:22:51 Alice: é
+10:22:59 Bob: ñ
+10:23:06 Bob: hola
+10:23:11 Alice: hi bob
+10:23:16 Carol: ALICEEEEE
+10:23:26 Bob: yo, you got a crush on here
+10:23:32 Bob: do ?/
+10:23:38 Carol: broooo
+10:23:39 Carol: chilt
+10:23:43 Carol: chilll
+10:23:49 Alice: OMG guyssss
+10:24:57 Bob left the chat
+10:25:06 Carol: Yooo, where did bob leave?
+10:25:27 Bob joined the chat
+10:25:30 Carol: He backk!
+10:26:06 Carol: what is going on
+10:26:08 Carol: hello
+10:26:10 Carol: hello
