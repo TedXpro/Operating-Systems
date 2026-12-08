@@ -15,7 +15,7 @@ class Server:
 
     def __init__(self):
         self.s_sock = None
-        self.clients = {}
+        self.clients = {}  # address -> (name, c_sock)
         self.clients_sem = Semaphore(1)
         self.history = []
         self.history_sem = Semaphore(1)
@@ -39,8 +39,8 @@ class Server:
 
     def send_to_all(self, message, exclude=None):
         encoded_message = message.encode(self.ENCODING)
-        for user, sock in self.clients.items():
-            if user == exclude:
+        for addr, (_, sock) in self.clients.items():
+            if addr == exclude:
                 continue
             try:
                 sock.sendall(encoded_message)
@@ -77,7 +77,7 @@ class Server:
         self.handler_print("Shutting down the server...")
 
         acquired = self.clients_sem.acquire(timeout=1)
-        sockets = list(self.clients.values())
+        sockets = [sock for _, sock in self.clients.values()]
         self.clients.clear()
         if acquired:
             self.clients_sem.release()
@@ -149,18 +149,11 @@ class ClientThread(Thread):
         self.name = name
 
         with self.server.clients_sem:
-            if name in self.server.clients:
-                try:
-                    self.c_sock.sendall(f"Name '{name}' is already taken.\n".encode(self.server.ENCODING))
-                except OSError:
-                    pass
-                self.c_sock.close()
-                return
-
             if not self.server.clients:
                 welcome = f'You joined the chat as "{name}". You are the first to join.\n'
             else:
-                welcome = f'You joined the chat as "{name}". People in the chat room: {", ".join(self.server.clients.keys())}.\n'
+                connected_names = ", ".join(user_name for user_name, _ in self.server.clients.values())
+                welcome = f'You joined the chat as "{name}". People in the chat room: {connected_names}.\n'
 
             try:
                 self.c_sock.sendall(welcome.encode(self.server.ENCODING))
@@ -169,7 +162,7 @@ class ClientThread(Thread):
                 return
 
             self.server.send_to_all(f"{name} joined the chat!\n")
-            self.server.clients[name] = self.c_sock
+            self.server.clients[self.address] = (name, self.c_sock)
 
         self.server.safe_print(f'Client "{name}" with address {self.address} connected.')
         self.server.add_to_history(f"{name} joined the chat!")
@@ -187,7 +180,7 @@ class ClientThread(Thread):
                 self.server.safe_print(message)
                 self.server.add_to_history(message)
                 with self.server.clients_sem:
-                    self.server.send_to_all(f"{message}\n", exclude=name)
+                    self.server.send_to_all(f"{message}\n", exclude=self.address)
         except OSError:
             pass
         finally:
@@ -195,7 +188,7 @@ class ClientThread(Thread):
                 self.server.safe_print(f'Client "{name}" with address {self.address} disconnected.')
                 self.server.add_to_history(f"{name} left the chat!")
                 with self.server.clients_sem:
-                    self.server.clients.pop(name, None)
+                    self.server.clients.pop(self.address, None)
                     self.server.send_to_all(f"{name} left the chat!\n")
             self.c_sock.close()
 
